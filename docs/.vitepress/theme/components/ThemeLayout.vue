@@ -72,11 +72,13 @@
             v-model="feedbackForm.content"
             type="textarea"
             rows="4"
+            maxlength="2000"
+            show-word-limit
             placeholder="请详细描述您的反馈或建议..."
           />
         </el-form-item>
         <el-form-item label="联系方式（选填）">
-          <el-input v-model="feedbackForm.contact" placeholder="邮箱或其他联系方式" />
+          <el-input v-model="feedbackForm.contact" maxlength="100" placeholder="邮箱或其他联系方式" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -197,10 +199,29 @@ const feedbackForm = ref({
   page: ''
 })
 
+const MAX_FEEDBACK_LENGTH = 2000
+const MAX_CONTACT_LENGTH = 100
+
 const submitFeedback = () => {
-  if (!feedbackForm.value.type || !feedbackForm.value.content) {
+  if (!feedbackForm.value.type || !feedbackForm.value.content.trim()) {
     ElMessage({
       message: '请填写反馈类型和内容',
+      type: 'warning'
+    })
+    return
+  }
+
+  if (feedbackForm.value.content.length > MAX_FEEDBACK_LENGTH) {
+    ElMessage({
+      message: `反馈内容不能超过${MAX_FEEDBACK_LENGTH}字`,
+      type: 'warning'
+    })
+    return
+  }
+
+  if (feedbackForm.value.contact.length > MAX_CONTACT_LENGTH) {
+    ElMessage({
+      message: `联系方式不能超过${MAX_CONTACT_LENGTH}字`,
       type: 'warning'
     })
     return

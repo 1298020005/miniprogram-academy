@@ -14,6 +14,15 @@ import EnhancedSearch from './components/EnhancedSearch.vue'
 import NotificationCenter from './components/NotificationCenter.vue'
 import FavoritesPanel from './components/FavoritesPanel.vue'
 
+function safeParseJSON<T>(value: string | null, fallback: T): T {
+  if (!value) return fallback
+  try {
+    return JSON.parse(value) as T
+  } catch {
+    return fallback
+  }
+}
+
 // 创建 Vuex store
 const store = createStore({
   state: {
@@ -23,8 +32,8 @@ const store = createStore({
     loading: false,
     notifications: [],
     searchResults: [],
-    favorites: typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('favorites') || '[]') : [],
-    recentViews: typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('recentViews') || '[]') : []
+    favorites: typeof window !== 'undefined' ? safeParseJSON(localStorage.getItem('favorites'), []) : [],
+    recentViews: typeof window !== 'undefined' ? safeParseJSON(localStorage.getItem('recentViews'), []) : []
   },
   mutations: {
     SET_USER(state, user) {
@@ -92,7 +101,7 @@ const store = createStore({
         const response = await axios.get('/api/user')
         commit('SET_USER', response.data)
       } catch (error) {
-        console.error('获取用户数据失败:', error)
+        // error handled silently
       } finally {
         commit('SET_LOADING', false)
       }
@@ -103,7 +112,7 @@ const store = createStore({
         const response = await axios.get(`/api/search?q=${encodeURIComponent(query)}`)
         commit('SET_SEARCH_RESULTS', response.data)
       } catch (error) {
-        console.error('搜索失败:', error)
+        // fallback to mock data on search failure
         // 使用模拟数据
         commit('SET_SEARCH_RESULTS', [
           { id: 1, title: '微信小程序开发指南', type: 'doc', url: '/docs/zh/wechat-guide' },

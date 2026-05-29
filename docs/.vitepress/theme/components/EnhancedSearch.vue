@@ -32,7 +32,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vitepress'
 import { Search } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
@@ -124,18 +124,25 @@ const getTypeLabel = (type) => {
   return labels[type] || '其他'
 }
 
+const handleKeydown = (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault()
+    const searchInput = document.querySelector('.search-input input')
+    if (searchInput) {
+      searchInput.focus()
+    }
+  }
+}
+
 onMounted(() => {
-  // 键盘快捷键支持
   if (typeof window !== 'undefined') {
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault()
-        const searchInput = document.querySelector('.search-input input')
-        if (searchInput) {
-          searchInput.focus()
-        }
-      }
-    })
+    document.addEventListener('keydown', handleKeydown)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    document.removeEventListener('keydown', handleKeydown)
   }
 })
 </script>
